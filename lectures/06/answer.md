@@ -17,7 +17,20 @@
 
 <!-- 基礎・実装・発展のどれか1つに取り組めば完了です。 -->
 
-- 取り組んだレベル：基礎 / 実装 / 発展
-- やったこと：
-- 結果：
-- 気づき・疑問：
+- 取り組んだレベル：基礎
+やったこと：
+app/mcp_server.py の TODO の下に server.tool()(tools.get_lecture_summary) の1行を書き足し、エージェント側（app/mcp_servers.json / app/mcp_agent.py）は変更せずに動作確認を行った。
+git status で変更ファイルが app/mcp_server.py のみであることを確認した。
+uv ru python -m app.mcp_agent --list-tools でツール一覧を確認した。
+uv run python -m app.mcp_agent --trace "第2回では何を学びますか？" を実行し、ツールの呼び出しを確認した。
+uv run pytest -q でテストを実行した。
+
+結果：
+変更ファイルは app/mcp_server.py のみだった。
+エージェント側を変更していないにもかかわらず、ツール一覧に glossary_get_lecture_summary が追加され、全8個のツールが認識された。
+質問に対して [tool call] glossary_get_lecture_summary({'lecture': 2}) が呼び出され、第2回（ファインチューニングとLoRA）の要点が正しく回答された（入力 5,944 tokens / 出力 236 tokens / モデル応答 2回）。
+pytest は 21 passed で全件パスした。
+
+気づき・疑問：
+エージェントが起動するたびにサーバーへツール一覧を問い合わせる仕組みになっているため、サーバー側に1行追加するだけでエージェント側を修正せずに新しいツールが使えるようになる点を実感できた。
+複数のMCPサーバー（glossary、fetch、aws）のツールが混在していても、ツールの説明文（docstring）をもとに適切なツールが選ばれていた。
