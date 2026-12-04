@@ -4,23 +4,71 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：Plan: 36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+# aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`："E2XOOBVPOIY32I"
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401 
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+ Using model: us.amazon.nova-lite-v1:0
+2026-12-04T14:05:57.216000+00:00 2026/12/04/[$LATEST]34ebc8746d1a42aaae6b95a5fcde9509 Bedrock response: {"output": {"message": {"content": [{"text": "\"あたま\" (atama) is the Japanese word for \"head.\" It can refer to the physical head on a person's body, but it can also be used in various idiomatic expressions. For example:\n\n- 頭が痛い (atama ga itai): \"My head hurts\" (literally \"head is painful\").\n- 頭がいい (atama ga ii): \"To be smart\" (literally \"head is good\").\n- 頭を使う (atama o tsukau): \"To use one's head\" (i.e., to think hard or use intelligence).\n\nIf you have any specific questions or need further information about the word or its usage, feel free to ask!"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 127, "outputTokens": 148, "totalTokens": 275, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-04T14:05:57.218000+00:00 2026/12/04/[$LATEST]34ebc8746d1a42aaae6b95a5fcde9509 REPORT RequestId: 52107427-6b68-44cc-94fb-255da8c416d6Duration: 1502.13 ms     Billed Duration: 1503 ms        Memory Size: 128 MB     Max Memory Used: 90 MB
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：「質問内容：あたま」では inputTokens: 127、outputTokens: 148 だったが、質問や回答のボリュームが変わると usage や REPORT の Duration も変化する。
 
 ## 宿題
 
