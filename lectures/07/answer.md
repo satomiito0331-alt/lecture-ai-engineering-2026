@@ -77,17 +77,28 @@
 - どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
-- AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+動作：使用モデル us.amazon.nova-lite-v1:0。ログで確認した例として、「あたま」送信時は inputTokens: 127、outputTokens: 148（totalTokens: 275）、Lambda Duration 約3267.84 ms、Billed Duration 約3537 ms、Max Memory Used 90 MB（メモリ割当 128 MB）。会話履歴が重なると入力トークンが増える。
+
+公開範囲：フロントエンドは CloudFront URL経由で配信され、API（API Gateway）は Cognito 認証なしでは HTTP/2 401 を返す。画面に Create Account（サインアップ）はなく、allowed_emails に登録された許可ユーザーのみログイン可能。
+
+構成：フロントエンド配信（S3・CloudFront）、認証（Cognito User Pool / Client / User）、チャット API（API Gateway HTTP API + Lambda chat + IAM ロール/ポリシー）、ログ（CloudWatch Logs）などのリソースで構成。terraform state list で一覧を確認できる。
+
+月額試算：モデル us.amazon.nova-lite-v1:0（米国東部バージニア北部基準で入力 $0.06 / 1Mトークン、出力 $0.24 / 1Mトークン） を前提に、月間質問数と1回あたり入出力トークン数から算出（例は下の計算を参照）。
+
+- AI ツールを使った箇所と、自分で確かめた範囲：実装は自分で確かめた。基礎はAIツールに頼った
+- 気づき・疑問：AIの温度感は数値で管理しているのだとわかった。淡白な返しや事務的な回答にも設定の所以があるのだと気づいた
 
 ### 実装 の記録
 
 <!-- 実装まで進んだら書きます。 -->
 
-- 変更したところと理由：
-- plan の差分（最後の行と、変わるリソース）：
+- 変更したところと理由：index.py　  "temperature": 1.0,
+理由：変更前は淡白な回答に見えたので
+- plan の差分（最後の行と、変わるリソース）：Plan: 0 to add, 1 to change, 0 to destroy.`aws_lambda_function.chat`（`source_code_hash`・`environment` など）
 - 変更の前後の結果（同じ質問での違い）：
-- 戻し方と、戻した結果：
+変更前（temperature: 0.7）：比較的コンパクトで要点中心の解説（例：単語の意味と代表的な表現を数点挙げる形）。
+変更後（temperature: 1.0）：見出し（### 頭の基本的な意味、### 比喩的表現、### その他の用途）や例文を丁寧に展開した構成になり、出力が増えています。
+- 戻し方と、戻した結果：手修正し、git diffで差分を確認した後デプロイ
 
 ### 発展1 の記録
 
