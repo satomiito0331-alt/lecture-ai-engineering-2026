@@ -326,7 +326,8 @@ uv run python -c "from app.gate import check_answer; print(check_answer('固定�
 5. ゲートを実行し、退行ケースが合格のままであることを確かめます
 
 ```bash
-uv run --with mlflow==3.18.0 python -m app.gate --name ルールを追加
+
+
 ```
 
 - ページを取り出すには、正規表現を使う方法があります。同じファイルの `CITATION` が、回を取り出す正規表現です
